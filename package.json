@@ -3,7 +3,8 @@
   "scripts": {
     "test": "tsx --test tests/*.test.ts",
     "seed": "tsx --env-file=.env scripts/seed.ts",
-    "dev": "tsx --env-file=.env server.ts"
+    "dev": "tsx --env-file=.env server.ts",
+    "eval": "tsx --env-file=.env scripts/eval.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",

@@ -8,7 +8,7 @@ const item=z.object({dish_id:str,name:str,qty:int,price:int}), cartOut={items:z.
 const orderOut={order_id:str,status:str,total:int,items:z.array(item),eta_minutes:int};
 const oid={order_id:str.uuid()};
 
-function mcp(db:s.DB,u:any){
+export function mcp(db:s.DB,u:any){
   const m=new McpServer({name:'twiggy',version:'1.0.0'});
   const tool=(name:string,description:string,inputSchema:any,outputSchema:any,fn:(a:any)=>Promise<any>)=>
     m.registerTool(name,{description,inputSchema,outputSchema},async(a:any)=>{

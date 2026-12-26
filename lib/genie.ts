@@ -9,6 +9,7 @@ Before ordering, call preview_order, show items, total, address and ETA, and ask
 Only call place_order after that yes. Orders above 2000 need the user to reply "confirm <total>".`;
 const YES=/^\s*(yes|yes please|yep|confirm|place (the |my )?order|go ahead|haan|ha ji|confirm \d+)\s*[.!]*\s*$/i;
 
+export const usage={input:0,output:0};
 // Both providers accept the same OpenAI-style request, so only the URL, key and model differ
 export const callModel:LLM=async(messages,tools)=>{
   const claude=process.env.ANTHROPIC_API_KEY;
@@ -18,7 +19,8 @@ export const callModel:LLM=async(messages,tools)=>{
   const res=await fetch(url,{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${key}`},
     body:JSON.stringify({model,messages,tools,max_tokens:1500})});
   if(!res.ok) throw new Error(`model error ${res.status}: ${(await res.text()).slice(0,200)}`);
-  return (await res.json() as any).choices[0].message;
+  const j:any=await res.json(); usage.input+=j.usage?.prompt_tokens??0; usage.output+=j.usage?.completion_tokens??0;
+  return j.choices[0].message;
 };
 
 /** The order gate lives here, not in the prompt. Returns why place_order is refused, or null. */
@@ -46,7 +48,7 @@ export async function runTurn(server:any,history:any[],llm:LLM,emit:(e:any)=>voi
         const r:any=why?{isError:true,content:[{text:'blocked: '+why}]}:await mcp.callTool({name,arguments:args});
         content=r.content[0].text;
         if(name==='preview_order'&&!r.isError) previewed.add(r.structuredContent.confirmation_id);
-        emit({type:'tool',name,args,ok:!r.isError,result:content.slice(0,300)});
+        emit({type:'tool',name,args,ok:!r.isError,result:content.slice(0,300),data:r.structuredContent});
       }catch(e:any){content=e.message; emit({type:'tool',name,ok:false,result:content});}
       messages.push({role:'tool',tool_call_id:call.id,content});
     }
@@ -55,4 +57,3 @@ export async function runTurn(server:any,history:any[],llm:LLM,emit:(e:any)=>voi
   emit({type:'cart',cart:cart.structuredContent}); emit({type:'history',messages});
   await mcp.close();
 }
-

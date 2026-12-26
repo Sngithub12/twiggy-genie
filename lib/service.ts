@@ -35,7 +35,7 @@ export async function search(db:DB,u:any,f:any){
   const out=new Map<string,any>();
   for(const d of rows.sort((a,b)=>b.rating-a.rating)){
     const eta=etaMinutes(d.prep_minutes,d,u);
-    if(violation(d,u)||!has(d.cuisine,f.cuisine)||!has(d.name,f.query)||(f.veg_only&&d.veg_type!=='veg')
+    if(violation(d,u)||!has(d.cuisine,f.cuisine)||!(has(d.name,f.query)||has(d.rname,f.query))||(f.veg_only&&d.veg_type!=='veg')
       ||(f.max_price&&d.price>f.max_price)||(f.min_rating&&d.rrating<f.min_rating)
       ||(f.max_eta&&eta>f.max_eta)||(f.min_spice&&d.spice_level<f.min_spice)) continue;
     const r=out.get(d.restaurant_id)??{restaurant_id:d.restaurant_id,name:d.rname,cuisine:d.cuisine,rating:d.rrating,dishes:[]};

@@ -2,6 +2,7 @@ import express from 'express'; import {z} from 'zod';
 import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {StreamableHTTPServerTransport} from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import * as s from './service.js';
+import {runTurn,callModel,type LLM} from './genie.js';
 const str=z.string(),num=z.number(),int=z.number().int();
 const item=z.object({dish_id:str,name:str,qty:int,price:int}), cartOut={items:z.array(item),total:int};
 const orderOut={order_id:str,status:str,total:int,items:z.array(item),eta_minutes:int};
@@ -32,13 +33,21 @@ function mcp(db:s.DB,u:any){
 const profile=z.object({diet:z.enum(['veg','jain','eggetarian','nonveg']),allergens:z.array(str).default([]),city:str,budget:int.positive().default(500)});
 const signup=profile.extend({email:str.email(),password:str.min(8),address:str.optional()});
 
-export function makeApp(db:s.DB){
-  const app=express(); app.use(express.json());
+export function makeApp(db:s.DB,llm:LLM=callModel){
+  const app=express(); app.use(express.json({limit:'1mb'})); app.use(express.static('public')); app.get('/',(_req,res)=>res.redirect('/index.html'));
   const route=(path:string,fn:(b:any)=>Promise<string>)=>app.post(path,async(req,res)=>{
     try{res.json({token:await fn(req.body)});}catch(e:any){res.status(400).json({error:e.code==='23505'?'email already registered':e.message});}});
   route('/api/eval/token',b=>s.createUser(db,profile.parse(b)));
   route('/api/signup',b=>s.createUser(db,signup.parse(b)));
   route('/api/login',b=>s.login(db,str.parse(b.email),str.parse(b.password)));
+  app.post('/api/chat',async(req,res)=>{
+    const u=await s.userFor(db,req.headers.authorization?.replace(/^Bearer /i,'')??'');
+    if(!u) return void res.status(401).json({error:'please log in'});
+    res.setHeader('content-type','application/x-ndjson');
+    const emit=(e:any)=>res.write(JSON.stringify(e)+'\n');
+    try{await runTurn(mcp(db,u),req.body.messages??[],llm,emit);}catch(e:any){emit({type:'text',text:e.message});}
+    res.end();
+  });
   app.all('/mcp',async(req,res)=>{
     const u=await s.userFor(db,req.headers.authorization?.replace(/^Bearer /i,'')??'');
     if(!u) return void res.status(401).json({error:'invalid bearer token'});

@@ -1,0 +1,10 @@
+import {test} from 'node:test'; import assert from 'node:assert/strict';
+import {violation,checkCart,cartHash,type Dish,type Profile} from '../lib/guardrails.ts';
+const d:Dish={id:'D1',veg_type:'veg',jain_friendly:false,allergens:['tree_nut'],price:300};
+const p:Profile={diet:'veg',allergens:[],budget:500};
+test('allergen spelling variants',()=>assert.ok(violation(d,{...p,allergens:['Tree Nuts']})));
+test('diet rules',()=>{assert.ok(violation(d,{...p,diet:'jain'}));
+  assert.ok(violation({...d,veg_type:'egg'},p)); assert.equal(violation(d,p),null);});
+test('closed restaurant',()=>assert.throws(()=>checkCart([{dish:d,qty:1}],p,false)));
+test('large order',()=>assert.equal(checkCart([{dish:d,qty:7}],p,true).needsExtraConfirmation,true));
+test('quantity change voids hash',()=>assert.notEqual(cartHash([{dish:d,qty:1}],'a'),cartHash([{dish:d,qty:2}],'a')));

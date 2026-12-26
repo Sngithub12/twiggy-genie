@@ -1,7 +1,7 @@
 import express from 'express'; import {z} from 'zod';
 import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {StreamableHTTPServerTransport} from '@modelcontextprotocol/sdk/server/streamableHttp.js';
-import * as s from './service.ts';
+import * as s from './service.js';
 const str=z.string(),num=z.number(),int=z.number().int();
 const item=z.object({dish_id:str,name:str,qty:int,price:int}), cartOut={items:z.array(item),total:int};
 const orderOut={order_id:str,status:str,total:int,items:z.array(item),eta_minutes:int};

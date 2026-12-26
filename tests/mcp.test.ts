@@ -2,7 +2,7 @@ import {test} from 'node:test'; import assert from 'node:assert/strict'; import 
 import {PGlite} from '@electric-sql/pglite';
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import {makeApp} from '../lib/app.ts';
+import {makeApp} from '../lib/app.js';
 const read=(f:string)=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
 test('token, search, confirm, order over MCP',async()=>{
   const db=new PGlite(); await db.exec(read('db/schema.sql'));

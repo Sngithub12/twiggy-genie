@@ -1,5 +1,5 @@
 import {test} from 'node:test'; import assert from 'node:assert/strict';
-import {violation,checkCart,cartHash,type Dish,type Profile} from '../lib/guardrails.ts';
+import {violation,checkCart,cartHash,type Dish,type Profile} from '../lib/guardrails.js';
 const d:Dish={id:'D1',veg_type:'veg',jain_friendly:false,allergens:['tree_nut'],price:300};
 const p:Profile={diet:'veg',allergens:[],budget:500};
 test('allergen spelling variants',()=>assert.ok(violation(d,{...p,allergens:['Tree Nuts']})));

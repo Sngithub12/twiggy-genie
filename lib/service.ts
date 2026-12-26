@@ -1,5 +1,5 @@
 import {randomBytes,createHash,scryptSync,timingSafeEqual} from 'node:crypto';
-import {checkCart,violation,cartHash,etaMinutes,CONSUME_SQL,type Profile} from './guardrails.ts';
+import {checkCart,violation,cartHash,etaMinutes,CONSUME_SQL,type Profile} from './guardrails.js';
 export type DB={query:(sql:string,p?:any[])=>Promise<{rows:any[]}>};
 const sha=(s:string)=>createHash('sha256').update(s).digest('hex');
 const fail=(m:string):never=>{throw new Error(m)};

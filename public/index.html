@@ -1,16 +1,36 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggy Genie</title>
-<style>body{font:15px system-ui;max-width:900px;margin:auto;padding:16px}input,select,button{font:inherit;padding:8px;margin:3px}
-main{display:flex;gap:16px;flex-wrap:wrap}#chat{flex:2;min-width:280px}aside{flex:1;min-width:220px}p{white-space:pre-wrap}.me{font-weight:600}.tool{font:12px monospace;opacity:.7}</style>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b1836;--chili:#c8321e;--haldi:#f2b705;--bg:#f7f4f9;--line:#ddd3e3}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink);max-width:980px;margin:auto;padding:16px}
+h1{font:800 34px 'Baloo 2',system-ui;background:var(--ink);color:var(--haldi);padding:8px 22px;border-radius:16px;margin:0 0 16px}
+h3{font:600 20px 'Baloo 2',system-ui;margin:0 0 8px}
+input,select,button{font:inherit;padding:10px 12px;margin:4px 2px;border:1px solid var(--line);border-radius:10px;background:#fff;color:inherit}
+button{background:var(--chili);border-color:var(--chili);color:#fff;font-weight:600;cursor:pointer}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--haldi)}
+#auth{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+main{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+#chat{flex:2;min-width:280px;display:flex;flex-direction:column}
+#log{height:58vh;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+#log p{margin:0;white-space:pre-wrap;background:var(--bg);padding:10px 14px;border-radius:14px 14px 14px 4px;max-width:90%;align-self:flex-start}
+#log p.me{background:var(--ink);color:#fff;align-self:flex-end;border-radius:14px 14px 4px 14px}
+#log p.tool{font:12px ui-monospace,monospace;background:none;border-left:3px solid var(--haldi);border-radius:0;padding:2px 10px;opacity:.75;overflow-wrap:anywhere}
+.row{display:flex}.row input{flex:1;min-width:0}
+.chip{background:#fff;color:var(--ink);border-color:var(--line);font-weight:400;font-size:13px;padding:6px 12px;border-radius:99px}
+aside{flex:1;min-width:230px;background:#fff;border:2px dashed var(--line);border-radius:6px;padding:16px}
+#cart{white-space:pre-wrap}
+</style>
 <h1>Twiggy Genie</h1>
 <div id="auth"><input id="email" type="email" placeholder="email"><input id="password" type="password" placeholder="password (8+)"><button id="login">Log in</button>
 <div>New here: <select id="city"><option>Bengaluru</option><option>Chennai</option><option>Delhi</option><option>Hyderabad</option><option>Mumbai</option><option>Pune</option></select><input id="address" placeholder="address">
 <select id="diet"><option>veg</option><option>jain</option><option>eggetarian</option><option>nonveg</option></select>
 <input id="allergens" placeholder="allergens, comma separated"><input id="budget" type="number" value="500"><button id="signup">Sign up</button></div></div>
-<main hidden><section id="chat"><div id="log"></div><input id="msg" size="40" placeholder="Something spicy under 300"><button id="send">Send</button></section>
+<main hidden><section id="chat"><div id="log"></div><div><button class="chip">Something spicy under 300</button><button class="chip">Show my cart</button><button class="chip">Track my order</button></div><div class="row"><input id="msg" placeholder="What would you like to eat?" aria-label="Message"><button id="send">Send</button></div></section>
 <aside><h3>Cart</h3><div id="cart">Empty</div></aside></main>
 <script>
 const $=id=>document.getElementById(id); let token,history=[];
-const add=(text,cls)=>{const p=document.createElement('p');p.textContent=text;p.className=cls||'';$('log').append(p);p.scrollIntoView()};
+const add=(text,cls)=>{const p=document.createElement('p');String(text).split('**').forEach((t,i)=>{const n=document.createElement(i%2?'b':'span');n.textContent=t;p.append(n)});p.className=cls||'';$('log').append(p);p.scrollIntoView()};
 async function auth(path){
   const b={email:$('email').value,password:$('password').value,city:$('city').value,diet:$('diet').value,budget:+$('budget').value,
     allergens:$('allergens').value.split(',').map(x=>x.trim()).filter(Boolean)};
@@ -22,7 +42,7 @@ function show(e){
   if(e.type==='text')add(e.text);
   if(e.type==='tool')add((e.ok?'✓ ':'✗ ')+e.name+' '+JSON.stringify(e.args||{})+(e.ok?'':' — '+e.result),'tool');
   if(e.type==='history')history=e.messages;
-  if(e.type==='cart')$('cart').textContent=e.cart.items.length?e.cart.items.map(i=>i.qty+' × '+i.name+' ₹'+i.price*i.qty).join(', ')+' | Total ₹'+e.cart.total:'Empty'}
+  if(e.type==='cart')$('cart').textContent=e.cart.items.length?e.cart.items.map(i=>i.qty+' × '+i.name+' ₹'+i.price*i.qty).join('\n')+'\n\nTotal ₹'+e.cart.total:'Empty'}
 async function send(){
   const text=$('msg').value.trim(); if(!text||$('send').disabled)return; $('msg').value='';add(text,'me');$('send').disabled=true;
   try{const res=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},
@@ -32,5 +52,6 @@ async function send(){
       const lines=buf.split('\n');buf=lines.pop();lines.filter(Boolean).forEach(l=>show(JSON.parse(l)))}
   }catch(e){add('Something went wrong: '+e.message)}
   $('send').disabled=false}
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{$('msg').value=c.textContent;send()});
 $('send').onclick=send;$('msg').onkeydown=e=>{if(e.key==='Enter')send()};
 </script>

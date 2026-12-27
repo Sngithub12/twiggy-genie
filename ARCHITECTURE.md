@@ -36,3 +36,14 @@ Ordering is never left to that judgement: code requires the yes.
 ## Failures found and fixed
 - A small order demanded a typed total because the model filled an optional field; the gate now checks the amount.
 - The eval reported 11/30 because the scorer never read the preview total, so it never approved an order.
+
+## Data model diagram
+```mermaid
+erDiagram
+  users ||--o{ tokens : has
+  users ||--o{ cart_items : has
+  users ||--o{ confirmations : gets
+  users ||--o{ orders : places
+  restaurants ||--o{ dishes : serves
+  dishes ||--o{ cart_items : "added as"
+```

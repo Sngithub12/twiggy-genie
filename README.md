@@ -26,7 +26,7 @@ Tools: search_restaurants, get_menu, add_to_cart, view_cart, preview_order, plac
 
 ## Evals
 Latest run (26 Dec 2026): 30/30 tasks, 0 constraint violations, 5.7 tool calls and 12.3 s per intent,
-1,081,663 input and 45,645 output tokens. Details in EVALS.md.
+1,081,663 input and 45,645 output tokens. Cost: about $0.13 (Claude Haiku 5.5 list price). Details in EVALS.md.
 
 Read with care: scoring is rule-based. It checks diet, allergens, the max total and confirmation,
 not whether the dish matches the wording (spice, delivery time, "biryani"). The script also sends a
@@ -49,3 +49,4 @@ follow-up asking Genie to choose a dish when it has not previewed one.
 - Claude (claude.ai chat) wrote the schema, application code, web page, tests, eval script and these docs, and fixed build and logic errors.
 - I set up the database, repository and deployment, ran the app and evals, and reported failures.
 - Genie itself calls a hosted LLM at runtime.
+

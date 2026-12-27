@@ -4,7 +4,7 @@
 - Constraint violations: 0
 - Average tool calls: 5.7
 - Average latency: 12.3 s per intent
-- Tokens: 1081663 in, 45645 out; cost: prices not set
+- Tokens: 1081663 in, 45645 out; cost: about $0.13 (Claude Haiku 5.5 list price)
 
 Refusal and clarification cases are scored by rules (no unsafe dish added; a question asked), not by judging the wording.
 
@@ -40,3 +40,4 @@ Refusal and clarification cases are scored by rules (no unsafe dish added; a que
 | 28 | pass | 10 |  |
 | 29 | pass | 6 |  |
 | 30 | pass | 9 |  |
+

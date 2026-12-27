@@ -45,10 +45,6 @@ follow-up asking Genie to choose a dish when it has not previewed one.
 - Allergies typed in chat but missing from the profile are left to the model, not enforced in code.
 - Tokens do not expire and there is no rate limiting.
 
-Twiggy Genie: food ordering from any MCP client or its web chat, with diet, allergen and confirmation rules enforced in code.
-Built with TypeScript, Express, Postgres and the MCP SDK; 30/30 on rule-based sample evals.
-Next: enforce allergies typed in chat, real geocoding, and preference memory.
-
 ## AI usage log
 - Claude (claude.ai chat) wrote the schema, application code, web page, tests, eval script and these docs, and fixed build and logic errors.
 - I set up the database, repository and deployment, ran the app and evals, and reported failures.

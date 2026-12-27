@@ -3,7 +3,7 @@ Food ordering from any MCP client or from the Genie web chat.
 
 - Live app: https://twiggy-genie-alpha-lemon.vercel.app
 - MCP endpoint: https://twiggy-genie-alpha-lemon.vercel.app/mcp (Streamable HTTP, bearer token)
-- Test login: TODO email / TODO password
+- Test login: saira1234@gmail.com/ 1234567809
 
 ## Setup
 Needs Node 20.6+ and a Postgres database.
